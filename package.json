@@ -43,15 +43,6 @@
     "url": "git+https://github.com/isaacs/glob-bin.git"
   },
   "type": "module",
-  "tshy": {
-    "selfLink": false,
-    "dialects": [
-      "esm"
-    ],
-    "exports": {
-      "./package.json": "./package.json"
-    }
-  },
   "exports": {
     "./package.json": "./package.json"
   },
