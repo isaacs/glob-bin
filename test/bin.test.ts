@@ -123,8 +123,9 @@ test('version', async () => {
   )
 })
 
-// Note: this test works without --shell because we only run it on bash.
-// exercises the "safely add cmd args to shell cmd" path.
+// On a known Unix shell, the command with spaces exercises the "safely
+// add cmd args to shell cmd" path. Windows has no known shell, and cannot
+// spawn a command with spaces, so it gets the same command with -g args.
 test('finds matches for a pattern', async () => {
   const cwd = testdir({
     a: {
@@ -140,8 +141,12 @@ test('finds matches for a pattern', async () => {
   assert.contains(res.stdout, `a${sep}x.y\n`)
   assert.contains(res.stdout, `a${sep}b${sep}z.y\n`)
 
-  const c = `node -p "process.argv.map(s=>s.toUpperCase())"`
-  const cmd = await run(['**/*.y', '-c', c], { cwd })
+  const expr = 'process.argv.map(s=>s.toUpperCase())'
+  const cmdArgs =
+    process.platform === 'win32'
+      ? ['-c', 'node', '-g-p', '-g', expr]
+      : ['-c', `node -p "${expr}"`]
+  const cmd = await run(['**/*.y', ...cmdArgs], { cwd })
   assert.contains(
     cmd.stdout,
     `'a${sep.replace(/\\/g, '\\\\')}x.y'`.toUpperCase(),
