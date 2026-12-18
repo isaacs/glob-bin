@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { jack } from 'jackspeak/min'
 import { loadPackageJson } from 'package-json-from-dist'
 import { basename, join } from 'node:path'
-import { globStream } from 'glob'
+import { globIterate } from 'glob'
 import globPkg from 'glob/package.json' with { type: 'json' }
 
 const { version: binVersion } = loadPackageJson(
@@ -261,11 +261,6 @@ const j = jack({
     },
   })
   .flag({
-    debug: {
-      short: 'v',
-      description: `Output a huge amount of noisy debug information about
-                    patterns as they are parsed and used to match files.`,
-    },
     version: {
       short: 'V',
       description: `Output the glob library version (${libVersion})`,
@@ -304,7 +299,6 @@ try {
     realpath,
     root,
     stat,
-    debug,
     posix,
     'cmd-arg': cmdArg,
   } = values
@@ -321,12 +315,14 @@ try {
     throw 'No patterns provided'
   }
   if (positionals.length === 0 && def) positionals.push(def)
-  const patterns =
-    all ? positionals : positionals.filter(p => !existsSync(p))
-  const matches =
-    all ? [] : positionals.filter(p => existsSync(p)).map(p => join(p))
+  const patterns = all
+    ? positionals
+    : positionals.filter(p => !existsSync(p))
+  const matches = all
+    ? []
+    : positionals.filter(p => existsSync(p)).map(p => join(p))
 
-  const stream = globStream(patterns, {
+  const results = globIterate(patterns, {
     absolute,
     cwd,
     dot,
@@ -345,16 +341,15 @@ try {
     realpath,
     root,
     stat,
-    debug,
     posix,
   })
 
   if (!cmd) {
     matches.forEach(m => console.log(m))
-    stream.on('data', f => console.log(f))
+    for await (const f of results) console.log(f)
   } else {
     cmdArg.push(...matches)
-    stream.on('data', f => cmdArg.push(f))
+    for await (const f of results) cmdArg.push(f)
     // Attempt to support commands that contain spaces and otherwise require
     // shell interpretation, but do NOT shell-interpret the arguments, to avoid
     // injections via filenames. This affordance can only be done on known Unix
@@ -372,7 +367,7 @@ try {
         cmdArg.unshift(SHELL)
       }
       cmdArg.unshift('-c', cmdWithArgs)
-      stream.on('end', () => foregroundChild(SHELL, cmdArg))
+      foregroundChild(SHELL, cmdArg)
     } else {
       if (shell) {
         process.emitWarning(
@@ -382,7 +377,7 @@ try {
           'GLOB_SHELL',
         )
       }
-      stream.on('end', () => foregroundChild(cmd, cmdArg))
+      foregroundChild(cmd, cmdArg)
     }
   }
 } catch (e) {

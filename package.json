@@ -4,37 +4,33 @@
   "description": "the command line bin script that used to be in node-glob",
   "author": "Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me)",
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "bin": {
-    "glob-bin": "dist/esm/bin-min.mjs",
-    "glob": "dist/esm/bin-min.mjs"
+    "glob-bin": "dist/esm/bin.min.js",
+    "glob": "dist/esm/bin.min.js"
   },
   "license": "BlueOak-1.0.0",
   "scripts": {
     "preversion": "npm test",
-    "postversion": "npm publish",
-    "prepublishOnly": "git push origin --follow-tags",
-    "prepare": "tshy && bash scripts/build.sh",
-    "pretest": "npm run prepare",
-    "presnap": "npm run prepare",
-    "test": "tap",
-    "snap": "tap",
-    "format": "prettier --write . --log-level warn",
+    "postversion": "git push origin --follow-tags",
+    "prepare": "rolldown -c",
+    "test": "ubq",
+    "snap": "ubq --update",
+    "format": "oxfmt",
     "typedoc": "typedoc",
     "lint": "oxlint --fix src test",
     "postsnap": "npm run lint",
+    "posttest": "npm run lint",
     "postlint": "npm run format"
   },
   "devDependencies": {
+    "@isaacs/typedoc": "^1.0.3",
     "@types/node": "^25.7.0",
-    "esbuild": "^0.28.0",
-    "oxlint": "^1.64.0",
-    "oxlint-tsgolint": "^0.22.1",
-    "prettier": "^3.8.3",
-    "tap": "^21.7.2",
-    "tshy": "^4.1.2",
-    "typedoc": "^0.28.19"
+    "oxlint": "^1.98.0",
+    "rolldown": "^1.5.1",
+    "ubqtest": "^1.11.0"
   },
   "engines": {
     "node": ">=20"
@@ -61,8 +57,10 @@
   },
   "dependencies": {
     "foreground-child": "^4.0.0",
-    "glob": "^13.0.0",
+    "glob": "^15.0.8",
     "jackspeak": "^4.2.1",
+    "minimatch": "^11.0.18",
+    "oxfmt": "^0.83.0",
     "package-json-from-dist": "^1.0.1"
   }
 }

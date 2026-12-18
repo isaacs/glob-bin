@@ -178,9 +178,6 @@ paths found.
   -i<ignore> --ignore=<ignore>
                          Glob patterns to ignore
                          Can be set multiple times
-  -v --debug             Output a huge amount of noisy debug information about
-                         patterns as they are parsed and used to match files.
-
   -V --version           Output the glob library version (12.0.0)
   -h --help              Show this usage information
 ```
